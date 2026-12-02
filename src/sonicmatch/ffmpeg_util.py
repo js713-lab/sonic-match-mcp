@@ -292,3 +292,26 @@ def synthesize_bed(
 
 def quote_ffmpeg_path(path: str) -> str:
     return "'" + path.replace("'", "'\\''") + "'"
+
+
+def quote_ffmpeg_arg(arg: str) -> str:
+    """Quote one argv element for display in a rendered ffmpeg command.
+
+    Arguments containing whitespace, a quote, or a path separator are
+    wrapped in single quotes (embedded single quotes use the existing
+    ``'\\''`` escape); plain flags and values are left as-is.
+    """
+    if (
+        any(ch.isspace() for ch in arg)
+        or "'" in arg
+        or '"' in arg
+        or "/" in arg
+        or "\\" in arg
+    ):
+        return quote_ffmpeg_path(arg)
+    return arg
+
+
+def format_ffmpeg_command(cmd: Sequence[str]) -> str:
+    """Render an argv list as a pasteable shell command string."""
+    return " ".join(quote_ffmpeg_arg(c) for c in cmd)
