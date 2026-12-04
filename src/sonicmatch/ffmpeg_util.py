@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -292,3 +293,12 @@ def synthesize_bed(
 
 def quote_ffmpeg_path(path: str) -> str:
     return "'" + path.replace("'", "'\\''") + "'"
+
+
+def format_command(args: Sequence[str]) -> str:
+    """Render an argv as a copy-pasteable shell line: quote any argument that
+    contains whitespace, a quote, a slash, or is empty."""
+    return " ".join(
+        quote_ffmpeg_path(arg) if (not arg or re.search(r"[\s'\"/\\]", arg)) else arg
+        for arg in args
+    )
